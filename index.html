@@ -167,14 +167,24 @@
                 </label>
 
                 <!-- اختيار الصوت الإلقائي -->
-                <div class="pt-2 border-t border-slate-100">
-                    <label class="block text-xs font-bold text-slate-500 mb-1.5">صوت المعلم القارئ (AI Reciter):</label>
-                    <select id="voice-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:border-emerald-500">
-                        <option value="Orus">صوت رخيم وواضح (أوروس)</option>
-                        <option value="Aoede">صوت عذب وهادئ (أويدي)</option>
-                        <option value="Kore">صوت متزن وفصيح (كوري)</option>
-                        <option value="Puck">صوت حيوي ومشجع (باك)</option>
-                    </select>
+                <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">صوت المعلم القارئ (AI Reciter):</label>
+                        <select id="voice-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:border-emerald-500">
+                            <option value="Charon">صوت جهوري فائق الوضوح (شارون)</option>
+                            <option value="Orus">صوت رخيم ومتزن (أوروس)</option>
+                            <option value="Iapetus">صوت نقي ومُفصَّل المخارج (إيابيتوس)</option>
+                            <option value="Aoede">صوت عذب وهادئ (أويدي)</option>
+                            <option value="Kore">صوت تعليمي واضح (كوري)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-bold text-slate-500 mb-1">
+                            <span>سرعة القراءة التعليمية:</span>
+                            <span id="speed-label" class="text-emerald-700">متوازنة (0.9x)</span>
+                        </div>
+                        <input type="range" id="speech-rate-slider" min="0.6" max="1.1" step="0.05" value="0.9" oninput="updateSpeedLabel(this.value)" class="w-full accent-emerald-600 cursor-pointer">
+                    </div>
                 </div>
             </div>
         </aside>
@@ -445,16 +455,23 @@
         window.onload = function() {
             setupChromebookPWA();
             checkProtocolForChromebook();
+            // تحميل قائمة أصوات المتصفح مسبقاً لضمان اختيار أنقى صوت عربي على Chromebook
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
             renderPoemsSidebar();
             selectPoem(0);
         };
 
-        // التحقق مما إذا كان الملف مفتوحاً محلياً (file://) وتنبيه مستخدم كروم بوك
-        function checkProtocolForChromebook() {
-            if (window.location.protocol === 'file:') {
-                const warnEl = document.getElementById('local-file-warning');
-                if (warnEl) warnEl.classList.remove('hidden');
-            }
+        function updateSpeedLabel(val) {
+            const label = document.getElementById('speed-label');
+            const num = parseFloat(val);
+            if (num <= 0.7) label.textContent = `بطيئة جداً (${num}x)`;
+            else if (num < 0.9) label.textContent = `متأنية (${num}x)`;
+            else if (num <= 1.0) label.textContent = `متوازنة (${num}x)`;
+            else label.textContent = `سريعة (${num}x)`;
+        }
         }
 
         // توليد ملف Manifest ديناميكي لتمكين التثبيت كتطبيق على ChromeOS
@@ -663,7 +680,8 @@
         async function speakVerse(verseIndex, isSlow = false) {
             const poem = poemsDatabase[currentPoemIndex];
             const verse = poem.verses[verseIndex];
-            const fullVerseText = `${verse.sadr_tashkeel} ... ${verse.ajuz_tashkeel}`;
+            // إضافة وقفة تنفس واضحة بين صدر البيت وعجزه لتحسين الإيقاع والوضوح
+            const fullVerseText = `${verse.sadr_tashkeel} ،،، ${verse.ajuz_tashkeel}`;
             const btnId = isSlow ? `slow-btn-${verseIndex}` : `listen-btn-${verseIndex}`;
             const btn = document.getElementById(btnId);
 
@@ -672,7 +690,7 @@
 
         async function playFullPoem() {
             const poem = poemsDatabase[currentPoemIndex];
-            const fullText = poem.verses.map(v => `${v.sadr_tashkeel}، ${v.ajuz_tashkeel}`).join(' . ');
+            const fullText = poem.verses.map(v => `${v.sadr_tashkeel} ،،، ${v.ajuz_tashkeel}`).join(' . \n ');
             const btn = document.getElementById('play-full-btn');
             await generateAndPlayTTS(fullText, false, btn);
         }
@@ -691,9 +709,12 @@
             `;
 
             const selectedVoice = document.getElementById('voice-select').value;
+            const sliderRate = parseFloat(document.getElementById('speech-rate-slider')?.value || "0.9");
+            const effectiveRate = isSlow ? 0.68 : sliderRate;
+
             const instruction = isSlow 
-                ? `اقرأ هذا البيت الشعري العربي ببطء شديد ووضوح تام، مع إظهار مخارج الحروف والحركات الإعرابية بوضوح لتعليم طالب غير ناطق بالعربية: "${arabicText}"`
-                : `اقرأ هذا الشعر العربي الفصيح بإلقاء شعري عذب، فصيح، وواضح المخارج والحركات: "${arabicText}"`;
+                ? `بصوت معلم لغة عربية خبير في التجويد ومخارج الحروف: اقرأ هذا البيت الشعري المشكول ببطء شديد ووضوح استثنائي، مع نطق كل حركة إعرابية (الفتحة والضمة والكسرة والسكون والشدة) بوضوح تام، والتوقف وقفة قصيرة بين شطري البيت لتعليم طالب غير ناطق بالعربية: "${arabicText}"`
+                : `بصوت مذيع فصيح ومعلم لغة عربية: اقرأ هذا الشعر العربي الفصيح بإلقاء نقي وواضح المخارج والحركات الإعرابية، مع وقفة عروضية لطيفة بين شطري البيت، دون استعجال: "${arabicText}"`;
 
             const payload = {
                 contents: [{ parts: [{ text: instruction }] }],
@@ -732,12 +753,15 @@
                     const audioUrl = URL.createObjectURL(wavBlob);
 
                     currentAudio = new Audio(audioUrl);
+                    // ضبط سرعة التشغيل بدقة مع الحفاظ على نقاء طبقة الصوت
+                    currentAudio.preservesPitch = true;
+                    currentAudio.playbackRate = effectiveRate;
+
                     buttonElement.innerHTML = `<i class="fa-solid fa-stop"></i> <span>يُقرأ الآن...</span>`;
                     buttonElement.disabled = false;
                     buttonElement.onclick = () => {
                         stopCurrentAudio();
                         buttonElement.innerHTML = originalHTML;
-                        // إعادة ربط الحدث الأصلي عند التحديث
                         renderCurrentPoem();
                     };
 
@@ -751,10 +775,8 @@
                     throw new Error("لم يتم استلام بيانات صوتية صالحة");
                 }
             } catch (error) {
-                // استخدام النطق المدمج في المتصفح كخطة بديلة في حال تعذر الاتصال
-                fallbackBrowserSpeech(arabicText, isSlow);
-                buttonElement.innerHTML = originalHTML;
-                buttonElement.disabled = false;
+                // استخدام النطق المدمج في المتصفح كخطة بديلة محسّنة
+                fallbackBrowserSpeech(arabicText, isSlow, buttonElement, originalHTML);
             }
         }
 
@@ -768,15 +790,45 @@
             }
         }
 
-        // خطة بديلة للنطق باستخدام المتصفح
-        function fallbackBrowserSpeech(text, isSlow) {
+        // خطة بديلة محسّنة للنطق باستخدام أنقى صوت عربي متوفر في المتصفح / Chromebook
+        function fallbackBrowserSpeech(text, isSlow, buttonElement, originalHTML) {
             if ('speechSynthesis' in window) {
-                const utterance = new SpeechSynthesisUtterance(text);
+                window.speechSynthesis.cancel();
+                // تقسيم البيت إلى شطرين لقراءتهما بوقفة واضحة
+                const cleanText = text.replace(/،،،/g, '، ');
+                const utterance = new SpeechSynthesisUtterance(cleanText);
                 utterance.lang = 'ar-SA';
-                utterance.rate = isSlow ? 0.65 : 0.9;
+
+                // البحث عن أفضل صوت عربي عالي الجودة (مثل أصوات Google Arabic في كروم بوك)
+                const voices = window.speechSynthesis.getVoices();
+                const bestArabicVoice = voices.find(v => v.lang.includes('ar') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Majed') || v.name.includes('Tarik')))
+                                     || voices.find(v => v.lang.includes('ar'));
+                if (bestArabicVoice) {
+                    utterance.voice = bestArabicVoice;
+                }
+
+                const sliderRate = parseFloat(document.getElementById('speech-rate-slider')?.value || "0.9");
+                utterance.rate = isSlow ? 0.62 : Math.min(sliderRate, 0.92);
+                utterance.pitch = 1.0;
+
+                if (buttonElement && originalHTML) {
+                    buttonElement.innerHTML = `<i class="fa-solid fa-stop"></i> <span>يُقرأ الآن...</span>`;
+                    buttonElement.disabled = false;
+                    utterance.onend = () => {
+                        buttonElement.innerHTML = originalHTML;
+                        renderCurrentPoem();
+                    };
+                    utterance.onerror = () => {
+                        buttonElement.innerHTML = originalHTML;
+                    };
+                }
+
                 window.speechSynthesis.speak(utterance);
-                showToast("يتم استخدام القارئ الصوتي للمتصفح.", "info");
             } else {
+                if (buttonElement && originalHTML) {
+                    buttonElement.innerHTML = originalHTML;
+                    buttonElement.disabled = false;
+                }
                 showToast("عذراً، تعذر تشغيل الصوت حالياً.", "error");
             }
         }
