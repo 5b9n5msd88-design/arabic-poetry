@@ -233,38 +233,48 @@
 
     <!-- نافذة إضافة قصيدة مخصصة (Modal) -->
     <div id="custom-poem-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-amber-100 space-y-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-amber-100 space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-lg font-extrabold text-emerald-950 flex items-center gap-2">
-                    <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
-                    إضافة قصيدة جديدة بالذكاء الاصطناعي
+                    <i class="fa-solid fa-feather-pointed text-amber-500"></i>
+                    إضافة قصيدة جديدة مباشرة
                 </h3>
                 <button onclick="closeCustomPoemModal()" class="text-slate-400 hover:text-slate-600 text-xl">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-                أدخل أبياتاً شعرية عربية، وسيقوم النظام بتشكيلها، وإضافة النطق اللاتيني والترجمة الإنجليزية تلقائياً لمساعدة الطالب!
+            <p class="text-xs text-slate-600 leading-relaxed bg-amber-50/70 p-3 rounded-2xl border border-amber-100">
+                اكتب كل بيت شعري في سطر جديد. لفصل <strong>صدر البيت عن عجزه</strong> بدقة، ضع علامة <code class="bg-white px-1.5 py-0.5 rounded font-bold text-emerald-800">|</code> أو <code class="bg-white px-1.5 py-0.5 rounded font-bold text-emerald-800">*</code> بين الشطرين (أو اتركه ليُقسَّم تلقائياً).
             </p>
             <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">عنوان القصيدة:</label>
-                    <input type="text" id="new-poem-title" placeholder="مثال: في حب العلم" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-600">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">عنوان القصيدة: *</label>
+                        <input type="text" id="new-poem-title" placeholder="مثال: في حب العلم" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم الشاعر:</label>
+                        <input type="text" id="new-poem-poet" placeholder="مثال: الإمام الشافعي" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-600">
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم الشاعر:</label>
-                    <input type="text" id="new-poem-poet" placeholder="مثال: الإمام الشافعي" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-600">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الأبيات الشعرية (بيت في كل سطر): *</label>
+                    <textarea id="new-poem-lines" rows="4" placeholder="اُطْلُبِ الْعِلْمَ وَلَا تَكْسَلْ فَمَا | أَبْعَدَ الْخَيْرَ عَلَى أَهْلِ الْكَسَلْ&#10;وَلَا تَقُلْ قَدْ ذَهَبَتْ أَرْبَابُهُ | كُلُّ مَنْ سَارَ عَلَى الدَّرْبِ وَصَلْ" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-base poetry-font focus:outline-none focus:border-emerald-600"></textarea>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">الأبيات الشعرية (اكتب كل بيت في سطر):</label>
-                    <textarea id="new-poem-lines" rows="4" placeholder="اطلب العلم ولا تكسل فما&#10;أبعد الخير على أهل الكسل" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm poetry-font focus:outline-none focus:border-emerald-600"></textarea>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">معنى القصيدة أو ترجمة مختصرة (اختياري):</label>
+                    <input type="text" id="new-poem-meaning" placeholder="مثال: Seek knowledge and do not be lazy..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-emerald-600">
                 </div>
             </div>
-            <div class="flex items-center justify-end gap-2 pt-2">
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 <button onclick="closeCustomPoemModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">إلغاء</button>
-                <button id="generate-poem-btn" onclick="createCustomPoemWithAI()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-xl text-sm font-bold shadow flex items-center gap-2">
-                    <i class="fa-solid fa-sparkles text-amber-300"></i>
-                    <span>تجهيز القصيدة</span>
+                <button id="add-direct-poem-btn" onclick="addCustomPoemDirectly()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 px-4 py-2 rounded-xl text-sm font-extrabold shadow flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>إضافة فورية ومباشرة</span>
+                </button>
+                <button id="generate-poem-btn" onclick="createCustomPoemWithAI()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-bold shadow flex items-center gap-2" title="يضيف التشكيل والترجمة تلقائياً عند توفر الاتصال">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+                    <span>تشكيل وترجمة ذكية</span>
                 </button>
             </div>
         </div>
@@ -681,111 +691,8 @@
         }
 
         // ==========================================
-        // 1. نظام نطق الأبيات بالذكاء الاصطناعي (Gemini TTS)
+        // 1. نظام القراءة الصوتية الفصيحة (AI TTS + Browser Fallback)
         // ==========================================
-        async function speakVerse(verseIndex, isSlow = false) {
-            const poem = poemsDatabase[currentPoemIndex];
-            const verse = poem.verses[verseIndex];
-            // إضافة وقفة تنفس واضحة بين صدر البيت وعجزه لتحسين الإيقاع والوضوح
-            const fullVerseText = `${verse.sadr_tashkeel} ،،، ${verse.ajuz_tashkeel}`;
-            const btnId = isSlow ? `slow-btn-${verseIndex}` : `listen-btn-${verseIndex}`;
-            const btn = document.getElementById(btnId);
-
-            await generateAndPlayTTS(fullVerseText, isSlow, btn);
-        }
-
-        async function playFullPoem() {
-            const poem = poemsDatabase[currentPoemIndex];
-            const fullText = poem.verses.map(v => `${v.sadr_tashkeel} ،،، ${v.ajuz_tashkeel}`).join(' . \n ');
-            const btn = document.getElementById('play-full-btn');
-            await generateAndPlayTTS(fullText, false, btn);
-        }
-
-        async function generateAndPlayTTS(arabicText, isSlow, buttonElement) {
-            stopCurrentAudio();
-            const originalHTML = buttonElement.innerHTML;
-            buttonElement.disabled = true;
-            buttonElement.innerHTML = `
-                <div class="flex items-center gap-1 h-4">
-                    <span class="w-1 bg-current rounded-full wave-bar"></span>
-                    <span class="w-1 bg-current rounded-full wave-bar"></span>
-                    <span class="w-1 bg-current rounded-full wave-bar"></span>
-                </div>
-                <span>جاري التحضير...</span>
-            `;
-
-            const selectedVoice = document.getElementById('voice-select').value;
-            const sliderRate = parseFloat(document.getElementById('speech-rate-slider')?.value || "0.9");
-            const effectiveRate = isSlow ? 0.68 : sliderRate;
-
-            const instruction = isSlow 
-                ? `بصوت معلم لغة عربية خبير في التجويد ومخارج الحروف: اقرأ هذا البيت الشعري المشكول ببطء شديد ووضوح استثنائي، مع نطق كل حركة إعرابية (الفتحة والضمة والكسرة والسكون والشدة) بوضوح تام، والتوقف وقفة قصيرة بين شطري البيت لتعليم طالب غير ناطق بالعربية: "${arabicText}"`
-                : `بصوت مذيع فصيح ومعلم لغة عربية: اقرأ هذا الشعر العربي الفصيح بإلقاء نقي وواضح المخارج والحركات الإعرابية، مع وقفة عروضية لطيفة بين شطري البيت، دون استعجال: "${arabicText}"`;
-
-            const payload = {
-                contents: [{ parts: [{ text: instruction }] }],
-                generationConfig: {
-                    responseModalities: ["AUDIO"],
-                    speechConfig: {
-                        voiceConfig: {
-                            prebuiltVoiceConfig: { voiceName: selectedVoice }
-                        }
-                    }
-                },
-                model: "gemini-2.5-flash-preview-tts"
-            };
-
-            try {
-                const response = await fetchWithRetry(
-                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    }
-                );
-
-                const result = await response.json();
-                const part = result?.candidates?.[0]?.content?.parts?.[0];
-                const audioData = part?.inlineData?.data;
-                const mimeType = part?.inlineData?.mimeType;
-
-                if (audioData && mimeType && mimeType.startsWith("audio/")) {
-                    const rateMatch = mimeType.match(/rate=(\d+)/);
-                    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-                    const pcmBuffer = base64ToArrayBuffer(audioData);
-                    const pcm16 = new Int16Array(pcmBuffer);
-                    const wavBlob = pcmToWav(pcm16, sampleRate);
-                    const audioUrl = URL.createObjectURL(wavBlob);
-
-                    currentAudio = new Audio(audioUrl);
-                    // ضبط سرعة التشغيل بدقة مع الحفاظ على نقاء طبقة الصوت
-                    currentAudio.preservesPitch = true;
-                    currentAudio.playbackRate = effectiveRate;
-
-                    buttonElement.innerHTML = `<i class="fa-solid fa-stop"></i> <span>يُقرأ الآن...</span>`;
-                    buttonElement.disabled = false;
-                    buttonElement.onclick = () => {
-                        stopCurrentAudio();
-                        buttonElement.innerHTML = originalHTML;
-                        renderCurrentPoem();
-                    };
-
-                    currentAudio.onended = () => {
-                        buttonElement.innerHTML = originalHTML;
-                        renderCurrentPoem();
-                    };
-
-                    await currentAudio.play();
-                } else {
-                    throw new Error("لم يتم استلام بيانات صوتية صالحة");
-                }
-            } catch (error) {
-                // استخدام النطق المدمج في المتصفح كخطة بديلة محسّنة
-                fallbackBrowserSpeech(arabicText, isSlow, buttonElement, originalHTML);
-            }
-        }
-
         function stopCurrentAudio() {
             if (currentAudio) {
                 currentAudio.pause();
@@ -796,307 +703,140 @@
             }
         }
 
-        // خطة بديلة محسّنة للنطق باستخدام أنقى صوت عربي متوفر في المتصفح / Chromebook
-        function fallbackBrowserSpeech(text, isSlow, buttonElement, originalHTML) {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                // تقسيم البيت إلى شطرين لقراءتهما بوقفة واضحة
-                const cleanText = text.replace(/،،،/g, '، ');
-                const utterance = new SpeechSynthesisUtterance(cleanText);
-                utterance.lang = 'ar-SA';
-
-                // البحث عن أفضل صوت عربي عالي الجودة (مثل أصوات Google Arabic في كروم بوك)
-                const voices = window.speechSynthesis.getVoices();
-                const bestArabicVoice = voices.find(v => v.lang.includes('ar') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Majed') || v.name.includes('Tarik')))
-                                     || voices.find(v => v.lang.includes('ar'));
-                if (bestArabicVoice) {
-                    utterance.voice = bestArabicVoice;
-                }
-
-                const sliderRate = parseFloat(document.getElementById('speech-rate-slider')?.value || "0.9");
-                utterance.rate = isSlow ? 0.62 : Math.min(sliderRate, 0.92);
-                utterance.pitch = 1.0;
-
-                if (buttonElement && originalHTML) {
-                    buttonElement.innerHTML = `<i class="fa-solid fa-stop"></i> <span>يُقرأ الآن...</span>`;
-                    buttonElement.disabled = false;
-                    utterance.onend = () => {
-                        buttonElement.innerHTML = originalHTML;
-                        renderCurrentPoem();
-                    };
-                    utterance.onerror = () => {
-                        buttonElement.innerHTML = originalHTML;
-                    };
-                }
-
-                window.speechSynthesis.speak(utterance);
-            } else {
-                if (buttonElement && originalHTML) {
-                    buttonElement.innerHTML = originalHTML;
-                    buttonElement.disabled = false;
-                }
-                showToast("عذراً، تعذر تشغيل الصوت حالياً.", "error");
-            }
-        }
-
-        // تحويل PCM16 إلى ملف WAV قابل للتشغيل
-        function base64ToArrayBuffer(base64) {
-            const binaryString = atob(base64);
+        // تحويل PCM16 إلى WAV لتشغيل صوت Gemini TTS
+        function pcmToWav(pcmBase64, sampleRate = 24000) {
+            const binaryString = atob(pcmBase64);
             const len = binaryString.length;
             const bytes = new Uint8Array(len);
             for (let i = 0; i < len; i++) {
                 bytes[i] = binaryString.charCodeAt(i);
             }
-            return bytes.buffer;
-        }
-
-        function pcmToWav(pcm16, sampleRate) {
-            const numChannels = 1;
-            const byteRate = sampleRate * numChannels * 2;
-            const blockAlign = numChannels * 2;
-            const dataSize = pcm16.length * 2;
-            const buffer = new ArrayBuffer(44 + dataSize);
-            const view = new DataView(buffer);
-
-            const writeString = (offset, string) => {
-                for (let i = 0; i < string.length; i++) {
-                    view.setUint8(offset + i, string.charCodeAt(i));
-                }
+            const wavHeader = new ArrayBuffer(44);
+            const view = new DataView(wavHeader);
+            const writeString = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
             };
-
             writeString(0, 'RIFF');
-            view.setUint32(4, 36 + dataSize, true);
+            view.setUint32(4, 36 + bytes.length, true);
             writeString(8, 'WAVE');
             writeString(12, 'fmt ');
             view.setUint32(16, 16, true);
             view.setUint16(20, 1, true);
-            view.setUint16(22, numChannels, true);
+            view.setUint16(22, 1, true);
             view.setUint32(24, sampleRate, true);
-            view.setUint32(28, byteRate, true);
-            view.setUint16(32, blockAlign, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
             view.setUint16(34, 16, true);
             writeString(36, 'data');
-            view.setUint32(40, dataSize, true);
+            view.setUint32(40, bytes.length, true);
 
-            let offset = 44;
-            for (let i = 0; i < pcm16.length; i++, offset += 2) {
-                view.setInt16(offset, pcm16[i], true);
-            }
-
-            return new Blob([buffer], { type: 'audio/wav' });
+            return new Blob([wavHeader, bytes], { type: 'audio/wav' });
         }
 
-        // ==========================================
-        // 2. نظام الاستماع لقراءة الطالب وتقييمها وتشجيعه
-        // ==========================================
-        function toggleStudentRecording(verseIndex) {
-            // إذا كان يسجل نفس البيت، أوقف التسجيل
-            if (recordingVerseIndex === verseIndex && activeRecognition) {
-                stopCurrentRecording();
+        // قراءة المتصفح المدمجة مع اختيار أنقى صوت عربي على Chromebook
+        function speakWithBrowserTTS(text, rate, onEndCallback) {
+            if (!('speechSynthesis' in window)) {
+                showToast("المتصفح لا يدعم القراءة الصوتية المدمجة.", "error");
+                if (onEndCallback) onEndCallback();
                 return;
             }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-SA';
+            utterance.rate = rate;
+            utterance.pitch = 1.0;
 
+            const voices = window.speechSynthesis.getVoices();
+            const arabicVoice = voices.find(v => v.lang.startsWith('ar') && v.name.includes('Google'))
+                             || voices.find(v => v.lang.startsWith('ar'));
+            if (arabicVoice) utterance.voice = arabicVoice;
+
+            utterance.onend = () => { if (onEndCallback) onEndCallback(); };
+            utterance.onerror = () => { if (onEndCallback) onEndCallback(); };
+            window.speechSynthesis.speak(utterance);
+        }
+
+        async function speakVerse(vIndex, isSlow = false) {
             stopCurrentAudio();
-            stopCurrentRecording();
+            const poem = poemsDatabase[currentPoemIndex];
+            const verse = poem.verses[vIndex];
+            const baseRate = parseFloat(document.getElementById('speech-rate-slider').value) || 0.9;
+            const rate = isSlow ? Math.max(0.55, baseRate - 0.25) : baseRate;
+            const selectedVoice = document.getElementById('voice-select').value;
 
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) {
-                showToast("متصفحك لا يدعم التعرف الصوتي المباشر. يُرجى استخدام متصفح Chrome أو Edge.", "error");
+            const btnId = isSlow ? `slow-btn-${vIndex}` : `listen-btn-${vIndex}`;
+            const btn = document.getElementById(btnId);
+            const origHTML = btn ? btn.innerHTML : '';
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>يقرأ...</span>`;
+
+            const resetBtn = () => { if (btn) btn.innerHTML = origHTML; };
+
+            // نص منسق مع وقفة بين الصدر والعجز لوضوح النطق
+            const formattedText = verse.ajuz_tashkeel
+                ? `${verse.sadr_tashkeel} ، ... ${verse.ajuz_tashkeel}`
+                : verse.sadr_tashkeel;
+
+            if (!apiKey) {
+                speakWithBrowserTTS(formattedText, rate, resetBtn);
                 return;
             }
-
-            recordingVerseIndex = verseIndex;
-            const recordBtn = document.getElementById(`record-btn-${verseIndex}`);
-            const feedbackBox = document.getElementById(`feedback-box-${verseIndex}`);
-
-            // تحديث شكل الزر ليوضح أن الميكروفون يستمع
-            recordBtn.classList.add('recording-pulse', 'bg-rose-800');
-            recordBtn.innerHTML = `<i class="fa-solid fa-ear-listen"></i> <span>أستمع إليك... (انقر للإيقاف)</span>`;
-
-            feedbackBox.classList.remove('hidden');
-            feedbackBox.className = "mt-4 p-4 rounded-2xl border border-rose-200 bg-rose-50/70 text-rose-900 flex items-center gap-3";
-            feedbackBox.innerHTML = `
-                <div class="w-3 h-3 rounded-full bg-rose-600 animate-ping"></div>
-                <span class="text-sm font-bold">تفضل بقراءة البيت بصوت واضح... أنا أستمع إليك بكل اهتمام!</span>
-            `;
-
-            activeRecognition = new SpeechRecognition();
-            activeRecognition.lang = 'ar-SA';
-            activeRecognition.interimResults = true;
-            activeRecognition.maxAlternatives = 1;
-
-            let finalTranscript = '';
-
-            activeRecognition.onresult = (event) => {
-                let interimTranscript = '';
-                for (let i = event.resultIndex; i < event.results.length; ++i) {
-                    if (event.results[i].isFinal) {
-                        finalTranscript += event.results[i][0].transcript;
-                    } else {
-                        interimTranscript += event.results[i][0].transcript;
-                    }
-                }
-                const liveText = finalTranscript || interimTranscript;
-                if (liveText) {
-                    feedbackBox.innerHTML = `
-                        <i class="fa-solid fa-comment-dots text-rose-600 text-lg"></i>
-                        <div>
-                            <span class="text-xs text-rose-600 block">ما أسمعه الآن:</span>
-                            <span class="font-bold text-base poetry-font">${liveText}</span>
-                        </div>
-                    `;
-                }
-            };
-
-            activeRecognition.onerror = (event) => {
-                stopCurrentRecording();
-                if (event.error === 'not-allowed') {
-                    showToast("يرجى السماح للمتصفح بالوصول إلى الميكروفون لتتمكن من القراءة.", "error");
-                } else {
-                    feedbackBox.className = "mt-4 p-4 rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 text-sm";
-                    feedbackBox.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-600"></i> لم أتمكن من سماع صوتك بوضوح، حاول الاقتراب من الميكروفون والقراءة مرة أخرى!`;
-                }
-            };
-
-            activeRecognition.onend = () => {
-                const idx = recordingVerseIndex;
-                resetRecordButtonUI(idx);
-                activeRecognition = null;
-                recordingVerseIndex = null;
-
-                if (finalTranscript.trim().length > 0 && idx !== null) {
-                    evaluateStudentReading(idx, finalTranscript.trim());
-                }
-            };
-
-            activeRecognition.start();
-        }
-
-        function stopCurrentRecording() {
-            if (activeRecognition) {
-                try {
-                    activeRecognition.stop();
-                } catch (e) {}
-            }
-            if (recordingVerseIndex !== null) {
-                resetRecordButtonUI(recordingVerseIndex);
-            }
-        }
-
-        function resetRecordButtonUI(verseIndex) {
-            const btn = document.getElementById(`record-btn-${verseIndex}`);
-            if (btn) {
-                btn.classList.remove('recording-pulse', 'bg-rose-800');
-                btn.innerHTML = `<i class="fa-solid fa-microphone"></i> <span>اقرأ بصوتك</span>`;
-            }
-        }
-
-        // تقييم قراءة الطالب وتقديم تشجيع ذكي مخصص
-        async function evaluateStudentReading(verseIndex, spokenText) {
-            const poem = poemsDatabase[currentPoemIndex];
-            const verse = poem.verses[verseIndex];
-            const targetText = `${verse.sadr_plain} ${verse.ajuz_plain}`;
-            const feedbackBox = document.getElementById(`feedback-box-${verseIndex}`);
-
-            // حساب نسبة التطابق النصي المبدئية
-            const accuracy = calculateArabicSimilarity(targetText, spokenText);
-
-            feedbackBox.className = "mt-4 p-4 rounded-2xl border border-teal-200 bg-teal-50/60 text-teal-900 flex items-center gap-3";
-            feedbackBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-teal-600 text-lg"></i> <span class="text-sm font-bold">جاري تحليل قراءتك الرائعة وتجهيز ملاحظات المعلم...</span>`;
 
             try {
-                // طلب تعليق تشجيعي وتوجيهي لطيف من Gemini
-                const prompt = `
-                أنت معلم لغة عربية ودود ومشجع جداً للطلاب غير الناطقين بالعربية.
-                البيت الشعري الأصلي: "${verse.sadr_tashkeel} - ${verse.ajuz_tashkeel}"
-                ما قرأه الطالب (كما التقطه الميكروفون): "${spokenText}"
-                نسبة التطابق التقريبية: ${accuracy}%
-
-                المطلوب:
-                اكتب رداً قصيراً جداً (سطرين باللغة العربية البسيطة المشكّلة مع ترجمة إنجليزية مختصرة بين قوسين) يشجع الطالب بحرارة على محاولته، وإذا كان هناك كلمة لم تُنطق بدقة أشر إليها بلطف شديد، واختم بعبارة تحفيزية.
-                `;
+                const promptText = `اقرأ هذا البيت الشعري العربي باللغة العربية الفصحى بوضوح تام، مع إظهار الحركات الإعرابية ومخارج الحروف ببطء وهدوء تعليمي، وتوقف وقفة قصيرة بين شطري البيت:
+${formattedText}`;
 
                 const response = await fetchWithRetry(
-                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`,
                     {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            contents: [{ parts: [{ text: prompt }] }]
+                            contents: [{ parts: [{ text: promptText }] }],
+                            generationConfig: {
+                                responseModalities: ["AUDIO"],
+                                speechConfig: {
+                                    voiceConfig: { prebuiltVoiceConfig: { voiceName: selectedVoice } }
+                                }
+                            }
                         })
                     }
                 );
-
                 const data = await response.json();
-                const aiFeedback = data?.candidates?.[0]?.content?.parts?.[0]?.text || getDefaultEncouragement(accuracy);
-                displayEvaluationResult(verseIndex, spokenText, accuracy, aiFeedback);
-
-            } catch (e) {
-                displayEvaluationResult(verseIndex, spokenText, accuracy, getDefaultEncouragement(accuracy));
+                const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+                if (inlineData && inlineData.data) {
+                    const wavBlob = pcmToWav(inlineData.data, 24000);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    currentAudio = new Audio(audioUrl);
+                    currentAudio.playbackRate = rate;
+                    currentAudio.preservesPitch = true;
+                    currentAudio.onended = resetBtn;
+                    currentAudio.onerror = () => speakWithBrowserTTS(formattedText, rate, resetBtn);
+                    await currentAudio.play();
+                } else {
+                    speakWithBrowserTTS(formattedText, rate, resetBtn);
+                }
+            } catch (err) {
+                speakWithBrowserTTS(formattedText, rate, resetBtn);
             }
         }
 
-        function displayEvaluationResult(verseIndex, spokenText, accuracy, feedbackMessage) {
+        async function playFullPoem() {
+            stopCurrentAudio();
             const poem = poemsDatabase[currentPoemIndex];
-            const verse = poem.verses[verseIndex];
-            const feedbackBox = document.getElementById(`feedback-box-${verseIndex}`);
+            const baseRate = parseFloat(document.getElementById('speech-rate-slider').value) || 0.9;
+            const fullText = poem.verses
+                .map(v => `${v.sadr_tashkeel} ، ${v.ajuz_tashkeel}`)
+                .join(' . ... ');
 
-            const isGreat = accuracy >= 65;
-
-            // منح النقاط والاحتفال إذا كانت القراءة جيدة
-            if (isGreat) {
-                const pointsEarned = accuracy >= 85 ? 20 : 10;
-                userPoints += pointsEarned;
-                if (!verse.mastered) {
-                    verse.mastered = true;
-                    masteredVersesTotal++;
-                }
-                updateScoreBoard();
-                renderPoemsSidebar();
-                // تحديث إطار البطاقة
-                const card = document.getElementById(`verse-card-${verseIndex}`);
-                if (card) card.classList.replace('border-amber-100', 'border-emerald-400');
-
-                // إطلاق قصاصات الاحتفال
-                if (typeof confetti === 'function') {
-                    confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
-                }
-            } else {
-                // مكافأة المحاولة
-                userPoints += 5;
-                updateScoreBoard();
-            }
-
-            feedbackBox.className = `mt-4 p-4 rounded-2xl border ${
-                isGreat ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-amber-50 border-amber-300 text-amber-950'
-            }`;
-
-            feedbackBox.innerHTML = `
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <span class="font-extrabold text-sm flex items-center gap-2">
-                        ${isGreat 
-                            ? '<i class="fa-solid fa-trophy text-amber-500 text-lg"></i> قراءة مذهلة!' 
-                            : '<i class="fa-solid fa-seedling text-emerald-600 text-lg"></i> محاولة رائعة، استمر!'}
-                    </span>
-                    <span class="text-xs font-extrabold px-3 py-1 rounded-full ${
-                        isGreat ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
-                    }">
-                        دقة النطق: ${accuracy}% (+${isGreat ? (accuracy >= 85 ? 20 : 10) : 5} نقاط)
-                    </span>
-                </div>
-                <div class="text-xs bg-white/80 p-2.5 rounded-xl mb-2 border border-black/5">
-                    <span class="text-slate-500 font-bold">قراءتك المسجلة: </span>
-                    <span class="poetry-font text-base font-bold text-slate-800">"${spokenText}"</span>
-                </div>
-                <p class="text-xs sm:text-sm leading-relaxed font-semibold">
-                    ${feedbackMessage.replace(/\n/g, '<br>')}
-                </p>
-            `;
+            showToast("جاري إلقاء القصيدة كاملة بصوت واضح...", "info");
+            speakWithBrowserTTS(fullText, baseRate);
         }
 
-        // خوارزمية مقارنة النصوص العربية بعد تجريدها من الحركات والهمزات
+        // ==========================================
+        // 2. نظام الاستماع لقراءة الطالب والتشجيع الفوري
+        // ==========================================
         function normalizeArabic(text) {
-            return text
+            return (text || '')
                 .replace(/[\u064B-\u065F\u0670]/g, '') // إزالة التشكيل
                 .replace(/[أإآ]/g, 'ا')
                 .replace(/ى/g, 'ي')
@@ -1106,60 +846,160 @@
                 .trim();
         }
 
-        function calculateArabicSimilarity(target, spoken) {
-            const normTarget = normalizeArabic(target);
-            const normSpoken = normalizeArabic(spoken);
-            if (!normSpoken) return 0;
+        function calculateSimilarity(expected, spoken) {
+            const expWords = normalizeArabic(expected).split(' ').filter(Boolean);
+            const spkWords = normalizeArabic(spoken).split(' ').filter(Boolean);
+            if (expWords.length === 0 || spkWords.length === 0) return 0;
 
-            const targetWords = normTarget.split(' ');
-            const spokenWords = normSpoken.split(' ');
-
-            let matched = 0;
-            targetWords.forEach(word => {
-                if (spokenWords.some(sw => sw === word || levenshtein(sw, word) <= 1)) {
-                    matched++;
+            let matches = 0;
+            expWords.forEach(w => {
+                if (spkWords.some(sw => sw === w || (w.length > 3 && sw.includes(w.slice(0, -1))))) {
+                    matches++;
                 }
             });
-
-            return Math.min(100, Math.round((matched / targetWords.length) * 100));
+            return Math.min(100, Math.round((matches / expWords.length) * 100));
         }
 
-        function levenshtein(a, b) {
-            const matrix = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
-            for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
-            for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
-            for (let i = 1; i <= a.length; i++) {
-                for (let j = 1; j <= b.length; j++) {
-                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-                    matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
+        function stopCurrentRecording() {
+            if (activeRecognition) {
+                try { activeRecognition.stop(); } catch (e) {}
+                activeRecognition = null;
+            }
+            if (recordingVerseIndex !== null) {
+                const btn = document.getElementById(`record-btn-${recordingVerseIndex}`);
+                if (btn) {
+                    btn.classList.remove('recording-pulse', 'bg-slate-800');
+                    btn.classList.add('bg-rose-600');
+                    btn.innerHTML = `<i class="fa-solid fa-microphone"></i> <span>اقرأ بصوتك</span>`;
                 }
+                recordingVerseIndex = null;
             }
-            return matrix[a.length][b.length];
         }
 
-        function getDefaultEncouragement(accuracy) {
-            if (accuracy >= 80) return "أَحْسَنْتَ يَا بَطَل! نُطْقُكَ لِلْحُرُوفِ وَالْكَلِمَاتِ رَائِعٌ جِدًّا! (Excellent job! Your pronunciation is wonderful!)";
-            if (accuracy >= 50) return "مُحَاوَلَةٌ جَمِيلَةٌ جِدًّا! اسْتَمِعْ لِلْبَيْتِ مَرَّةً أُخْرَى وَحَاوِلْ مُجَدَّدًا. (Great effort! Listen once more and try again.)";
-            return "بِدَايَةٌ شُجَاعَةٌ! جَرِّبِ الضَّغْطَ عَلَى 'قِرَاءَةٌ بَطِيئَةٌ' لِتَسْمَعَ الْكَلِمَاتِ بِوُضُوحٍ. (Brave start! Try 'Slow Reading' to hear the words clearly.)";
+        function toggleStudentRecording(vIndex) {
+            if (recordingVerseIndex === vIndex) {
+                stopCurrentRecording();
+                return;
+            }
+            stopCurrentAudio();
+            stopCurrentRecording();
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast("متصفحك الحالي لا يدعم ميزة التعرف على الصوت؛ يُرجى استخدام متصفح Google Chrome.", "error");
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            activeRecognition = recognition;
+            recordingVerseIndex = vIndex;
+
+            const btn = document.getElementById(`record-btn-${vIndex}`);
+            if (btn) {
+                btn.classList.remove('bg-rose-600');
+                btn.classList.add('recording-pulse', 'bg-slate-800');
+                btn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>أستمع إليك الآن...</span>`;
+            }
+
+            recognition.onresult = (event) => {
+                const spokenText = event.results[0][0].transcript;
+                evaluateStudentReading(vIndex, spokenText);
+            };
+
+            recognition.onerror = (event) => {
+                if (event.error === 'not-allowed') {
+                    showToast("يرجى السماح للمتصفح باستخدام الميكروفون من شريط العنوان بالأعلى.", "error");
+                } else {
+                    showToast("لم أتمكن من سماع الصوت بوضوح، حاول القراءة بصوت أوضح قرب الميكروفون.", "info");
+                }
+                stopCurrentRecording();
+            };
+
+            recognition.onend = () => {
+                stopCurrentRecording();
+            };
+
+            try {
+                recognition.start();
+            } catch (e) {
+                stopCurrentRecording();
+            }
         }
 
-        // تحديث لوحة النقاط والمستوى
-        function updateScoreBoard() {
-            document.getElementById('user-points').textContent = userPoints;
-            document.getElementById('mastered-count').textContent = masteredVersesTotal;
+        function evaluateStudentReading(vIndex, spokenText) {
+            const poem = poemsDatabase[currentPoemIndex];
+            const verse = poem.verses[vIndex];
+            const targetText = `${verse.sadr_plain} ${verse.ajuz_plain}`.trim();
+            const score = calculateSimilarity(targetText, spokenText);
 
-            const badge = document.getElementById('user-level-badge');
-            if (userPoints >= 100) {
-                badge.textContent = "شَاعِرٌ فَصِيح 👑";
-            } else if (userPoints >= 40) {
-                badge.textContent = "قَارِئٌ مُتَأَلِّق 🌟";
+            const feedbackBox = document.getElementById(`feedback-box-${vIndex}`);
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-amber-50', 'border-amber-300', 'bg-indigo-50', 'border-indigo-300');
+
+            let title = "";
+            let msg = "";
+            let badgeColor = "";
+            let earnedPoints = 0;
+
+            if (score >= 70) {
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                badgeColor = "text-emerald-800";
+                title = `🌟 ممتاز ورائع! دقة القراءة: ${score}%`;
+                msg = "أحسنت النطق والإلقاء! مخارج الحروف لديك واضحة جداً، استمر بهذا التألق.";
+                earnedPoints = 20;
+
+                if (!verse.mastered) {
+                    verse.mastered = true;
+                    masteredVersesTotal++;
+                    document.getElementById('mastered-count').textContent = masteredVersesTotal;
+                    renderPoemsSidebar();
+                }
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 55, spread: 65, origin: { y: 0.7 } });
+                }
+            } else if (score >= 40) {
+                feedbackBox.classList.add('bg-amber-50', 'border-amber-300');
+                badgeColor = "text-amber-800";
+                title = `👏 محاولة جميلة جداً! دقة القراءة: ${score}%`;
+                msg = "أنت قريب جداً من الإتقان! جرّب الاستماع للبيت عبر زر (قراءة بطيئة) ثم أعد المحاولة.";
+                earnedPoints = 10;
             } else {
-                badge.textContent = "مُبْتَدِئ طَمُوح 🌱";
+                feedbackBox.classList.add('bg-indigo-50', 'border-indigo-300');
+                badgeColor = "text-indigo-800";
+                title = `🌱 بداية مشجعة! استمر في المحاولة (${score}%)`;
+                msg = "لا تقلق، القراءة الشعرية تحتاج للتدريب. استمع للبيت مرتين وحاول تقليد الإيقاع.";
+                earnedPoints = 5;
             }
+
+            userPoints += earnedPoints;
+            document.getElementById('user-points').textContent = userPoints;
+            updateUserLevelBadge();
+
+            feedbackBox.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <span class="font-extrabold text-sm ${badgeColor}">${title}</span>
+                    <span class="text-xs font-bold bg-white px-2.5 py-1 rounded-full border border-slate-200 text-amber-600">+${earnedPoints} نقطة ⭐</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 mb-2">${msg}</p>
+                <div class="text-xs bg-white/80 p-2.5 rounded-xl border border-slate-200/80 text-slate-600">
+                    <span class="font-bold text-slate-800">ما سمعه التطبيق منك:</span> "${spokenText}"
+                </div>
+            `;
+        }
+
+        function updateUserLevelBadge() {
+            const badge = document.getElementById('user-level-badge');
+            if (userPoints >= 150) badge.textContent = "شَاعِر مُتَأَلِّق 👑";
+            else if (userPoints >= 80) badge.textContent = "قَارِئ فَصِيح ✨";
+            else if (userPoints >= 30) badge.textContent = "مُتَدَرِّب مُجْتَهِد 🌿";
+            else badge.textContent = "مُبْتَدِئ طَمُوح 🌱";
         }
 
         // ==========================================
-        // 3. إضافة قصيدة مخصصة وتجهيزها بالذكاء الاصطناعي
+        // 3. إضافة قصيدة مخصصة (مباشرة أو بالذكاء الاصطناعي)
         // ==========================================
         function openCustomPoemModal() {
             document.getElementById('custom-poem-modal').classList.remove('hidden');
@@ -1171,13 +1011,110 @@
             document.getElementById('custom-poem-modal').classList.remove('flex');
         }
 
+        // تحويل تلقائي للحروف العربية إلى نطق لاتيني مبسط لمساعدة الطلاب
+        function autoTransliterateArabic(text) {
+            const plain = normalizeArabic(text);
+            const map = {
+                'ا': 'a', 'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'j', 'ح': 'h', 'خ': 'kh',
+                'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 's',
+                'ض': 'd', 'ط': 't', 'ظ': 'dh', 'ع': "'a", 'غ': 'gh', 'ف': 'f', 'ق': 'q',
+                'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'w', 'ي': 'y', ' ': ' '
+            };
+            return plain.split('').map(ch => map[ch] || '').join('').replace(/\s+/g, ' ').trim();
+        }
+
+        // تحليل الأسطر المدخلة وتقسيم كل بيت إلى صدر وعجز بدون الحاجة لأي خادم خارجي
+        function parseManualLinesToVerses(rawLines, generalMeaning) {
+            const lines = rawLines.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            return lines.map(line => {
+                let sadr = '';
+                let ajuz = '';
+
+                // إذا وضع المستخدم فاصلاً مثل | أو * أو - أو ***
+                const separatorMatch = line.match(/\s*(\||\*+|—|–)\s*/);
+                if (separatorMatch) {
+                    const parts = line.split(separatorMatch[0]);
+                    sadr = (parts[0] || '').trim();
+                    ajuz = (parts.slice(1).join(' ') || '').trim();
+                } else {
+                    // تقسيم ذكي من منتصف عدد الكلمات
+                    const words = line.split(/\s+/);
+                    if (words.length >= 4) {
+                        const mid = Math.ceil(words.length / 2);
+                        sadr = words.slice(0, mid).join(' ');
+                        ajuz = words.slice(mid).join(' ');
+                    } else {
+                        sadr = line;
+                        ajuz = '';
+                    }
+                }
+
+                const sadrPlain = sadr.replace(/[\u064B-\u065F\u0670]/g, '');
+                const ajuzPlain = ajuz.replace(/[\u064B-\u065F\u0670]/g, '');
+                const translit = ajuz
+                    ? `${autoTransliterateArabic(sadr)} / ${autoTransliterateArabic(ajuz)}`
+                    : autoTransliterateArabic(sadr);
+
+                return {
+                    sadr_tashkeel: sadr,
+                    ajuz_tashkeel: ajuz,
+                    sadr_plain: sadrPlain,
+                    ajuz_plain: ajuzPlain,
+                    transliteration: translit,
+                    meaning: generalMeaning || "Custom added Arabic poetry verse for reading practice.",
+                    mastered: false
+                };
+            });
+        }
+
+        // 1) إضافة فورية ومباشرة (تعمل 100% على GitHub Pages و Chromebook بدون API Key)
+        function addCustomPoemDirectly() {
+            const title = document.getElementById('new-poem-title').value.trim();
+            const poet = document.getElementById('new-poem-poet').value.trim() || "شاعر عربي";
+            const rawLines = document.getElementById('new-poem-lines').value.trim();
+            const generalMeaning = document.getElementById('new-poem-meaning').value.trim();
+
+            if (!title || !rawLines) {
+                showToast("يرجى كتابة عنوان القصيدة والأبيات الشعرية أولاً.", "error");
+                return;
+            }
+
+            const parsedVerses = parseManualLinesToVerses(rawLines, generalMeaning);
+            const newPoem = {
+                id: `custom-${Date.now()}`,
+                title: title,
+                poet: poet,
+                level: "قصيدة مضافة ✨",
+                description: generalMeaning || "قصيدة أضيفت مباشرة للتدرب على الاستماع والقراءة والتشجيع.",
+                verses: parsedVerses
+            };
+
+            poemsDatabase.unshift(newPoem);
+            closeCustomPoemModal();
+            selectPoem(0);
+            showToast("تمت إضافة القصيدة بنجاح! يمكنك الاستماع إليها وقراءتها الآن.", "success");
+
+            document.getElementById('new-poem-title').value = '';
+            document.getElementById('new-poem-poet').value = '';
+            document.getElementById('new-poem-lines').value = '';
+            document.getElementById('new-poem-meaning').value = '';
+        }
+
+        // 2) إضافة مع التشكيل والترجمة بالذكاء الاصطناعي (مع انتقال تلقائي للإضافة المباشرة عند عدم توفر المفتاح)
         async function createCustomPoemWithAI() {
             const title = document.getElementById('new-poem-title').value.trim();
             const poet = document.getElementById('new-poem-poet').value.trim() || "شاعر عربي";
             const rawLines = document.getElementById('new-poem-lines').value.trim();
+            const generalMeaning = document.getElementById('new-poem-meaning').value.trim();
 
             if (!title || !rawLines) {
                 showToast("يرجى كتابة عنوان القصيدة والأبيات الشعرية أولاً.", "error");
+                return;
+            }
+
+            // إذا لم يكن هناك مفتاح API (مثل الاستضافة الخارجية على GitHub Pages)، أضفها مباشرة فوراً
+            if (!apiKey) {
+                addCustomPoemDirectly();
                 return;
             }
 
@@ -1241,7 +1178,7 @@
                     title: title,
                     poet: poet,
                     level: "قصيدة مخصصة ✨",
-                    description: "قصيدة مضافة للتدرب على القراءة والاستماع.",
+                    description: generalMeaning || "قصيدة مضافة للتدرب على القراءة والاستماع.",
                     verses: parsedVerses
                 };
 
@@ -1250,13 +1187,14 @@
                 selectPoem(0);
                 showToast("تمت إضافة القصيدة وتشكيلها وترجمتها بنجاح!", "success");
 
-                // تفريغ الحقول
                 document.getElementById('new-poem-title').value = '';
                 document.getElementById('new-poem-poet').value = '';
                 document.getElementById('new-poem-lines').value = '';
+                document.getElementById('new-poem-meaning').value = '';
 
             } catch (error) {
-                showToast("حدث خطأ أثناء تجهيز القصيدة، تأكد من الاتصال وحاول مجدداً.", "error");
+                // في حال تعذر الاتصال بالذكاء الاصطناعي، يتم حفظ القصيدة مباشرة بدون فقدان مدخلات المستخدم
+                addCustomPoemDirectly();
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalHTML;
