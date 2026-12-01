@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#064e3b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>مِشْكاة الشِّعْر | رفيقك لقراءة القصائد العربية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خطوط عربية أصيلة وواضحة للقراءة والتشكيل -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبة المؤثرات الاحتفالية -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #FDFBF7;
+            background-image: radial-gradient(#E5D9C5 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .poetry-font {
+            font-family: 'Amiri', serif;
+            line-height: 2.2;
+        }
+        /* تأثير النبض للميكروفون أثناء التسجيل */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(225, 29, 72, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+        .recording-pulse {
+            animation: pulse-ring 1.5s infinite cubic-bezier(0.66, 0, 0, 1);
+        }
+        /* تأثير تموج الصوت */
+        @keyframes sound-wave {
+            0%, 100% { height: 6px; }
+            50% { height: 22px; }
+        }
+        .wave-bar {
+            animation: sound-wave 0.8s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+        
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F5F0E6; }
+        ::-webkit-scrollbar-thumb { background: #C2A878; border-radius: 4px; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="bg-gradient-to-l from-emerald-900 via-teal-800 to-emerald-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- الشعار -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center text-2xl shadow-inner font-bold">
+                    <i class="fa-solid fa-feather-pointed"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide text-amber-300">مِشْكاة الشِّعْر</h1>
+                    <p class="text-xs text-emerald-100 opacity-90">تعلّم قراءة الشعر العربي بمتعة وإتقان</p>
+                </div>
+            </div>
+
+            <!-- شريط الإنجاز والنقاط التحفيزي -->
+            <div class="flex items-center gap-3 sm:gap-5 bg-emerald-950/50 px-4 py-2 rounded-2xl border border-emerald-700/50">
+                <div class="flex items-center gap-2" title="نقاط التشجيع">
+                    <span class="text-amber-400 text-lg"><i class="fa-solid fa-star"></i></span>
+                    <div>
+                        <span class="text-xs text-emerald-200 block leading-none">نقاطك</span>
+                        <span id="user-points" class="font-bold text-base text-white">0</span>
+                    </div>
+                </div>
+                <div class="h-6 w-px bg-emerald-700"></div>
+                <div class="flex items-center gap-2" title="الأبيات المتقنة">
+                    <span class="text-rose-400 text-lg"><i class="fa-solid fa-award"></i></span>
+                    <div>
+                        <span class="text-xs text-emerald-200 block leading-none">أبيات متقنة</span>
+                        <span id="mastered-count" class="font-bold text-base text-white">0</span>
+                    </div>
+                </div>
+                <div class="h-6 w-px bg-emerald-700"></div>
+                <div class="flex items-center gap-2">
+                    <span id="user-level-badge" class="bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-bold px-2.5 py-1 rounded-xl">
+                        مُبْتَدِئ طَمُوح 🌱
+                    </span>
+                </div>
+                <!-- زر دليل التشغيل على كروم بوك والتثبيت -->
+                <button onclick="openChromebookModal()" title="طريقة التشغيل والتثبيت على أجهزة Chromebook" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 shadow">
+                    <i class="fa-brands fa-chrome text-sm"></i>
+                    <span class="hidden sm:inline">تشغيل على Chromebook</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- تنبيه خاص في حال فتح الملف محلياً بدون خادم على كروم بوك -->
+    <div id="local-file-warning" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-2.5 text-xs sm:text-sm font-semibold text-center">
+        <i class="fa-solid fa-triangle-exclamation text-amber-600 ml-1"></i>
+        ملاحظة لمستخدمي <strong>Chromebook</strong>: أنت تفتح الملف محلياً الآن؛ لتفعيل الميكروفون والتثبيت كتطبيق، يُرجى استضافة الملف عبر رابط <strong>HTTPS</strong> (مثل GitHub Pages أو Google Sites).
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- القائمة الجانبية: اختيار القصائد وإعدادات العرض -->
+        <aside class="lg:col-span-4 space-y-5">
+            <!-- بطاقة اختيار القصيدة -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border border-amber-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold text-emerald-900 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open text-amber-500"></i>
+                        مكتبة القصائد المختارة
+                    </h2>
+                    <button onclick="openCustomPoemModal()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1 border border-emerald-200">
+                        <i class="fa-solid fa-plus"></i> أضف قصيدة
+                    </button>
+                </div>
+
+                <!-- قائمة القصائد -->
+                <div id="poems-list" class="space-y-2.5 max-h-72 overflow-y-auto pl-1">
+                    <!-- يتم تعبئتها عبر JavaScript -->
+                </div>
+            </div>
+
+            <!-- بطاقة أدوات مساعدة الطالب غير الناطق بالعربية -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border border-amber-100 space-y-4">
+                <h3 class="text-base font-bold text-emerald-900 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-teal-600"></i>
+                    أدوات مساعدة القراءة
+                </h3>
+
+                <!-- إظهار/إخفاء التشكيل -->
+                <label class="flex items-center justify-between cursor-pointer p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 transition">
+                    <span class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-spell-check text-emerald-600"></i>
+                        إظهار الحركات (التشكيل)
+                    </span>
+                    <input type="checkbox" id="toggle-tashkeel" checked onchange="renderCurrentPoem()" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                </label>
+
+                <!-- إظهار/إخفاء النطق بالحروف اللاتينية (Transliteration) -->
+                <label class="flex items-center justify-between cursor-pointer p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 transition">
+                    <span class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-language text-indigo-600"></i>
+                        النطق الصوتي (Transliteration)
+                    </span>
+                    <input type="checkbox" id="toggle-transliteration" checked onchange="renderCurrentPoem()" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                </label>
+
+                <!-- إظهار/إخفاء المعنى بالإنجليزية -->
+                <label class="flex items-center justify-between cursor-pointer p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 transition">
+                    <span class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                        ترجمة المعنى (English Meaning)
+                    </span>
+                    <input type="checkbox" id="toggle-meaning" checked onchange="renderCurrentPoem()" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                </label>
+
+                <!-- اختيار الصوت الإلقائي -->
+                <div class="pt-2 border-t border-slate-100">
+                    <label class="block text-xs font-bold text-slate-500 mb-1.5">صوت المعلم القارئ (AI Reciter):</label>
+                    <select id="voice-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:border-emerald-500">
+                        <option value="Orus">صوت رخيم وواضح (أوروس)</option>
+                        <option value="Aoede">صوت عذب وهادئ (أويدي)</option>
+                        <option value="Kore">صوت متزن وفصيح (كوري)</option>
+                        <option value="Puck">صوت حيوي ومشجع (باك)</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+
+        <!-- مساحة العرض والتدريب التفاعلي -->
+        <section class="lg:col-span-8 space-y-5">
+            <!-- بطاقة معلومات القصيدة الحالية -->
+            <div class="bg-gradient-to-br from-amber-50 via-white to-emerald-50/40 rounded-3xl p-6 shadow-md border border-amber-200/80 relative overflow-hidden">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <span id="poem-level" class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                            مستوى مبتدئ
+                        </span>
+                        <h2 id="poem-title" class="text-2xl sm:text-3xl font-extrabold text-emerald-950">عنوان القصيدة</h2>
+                        <p id="poem-poet" class="text-sm font-semibold text-amber-700 mt-1">الشاعر: ...</p>
+                    </div>
+
+                    <!-- زر الاستماع للقصيدة كاملة -->
+                    <button id="play-full-btn" onclick="playFullPoem()" class="bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold px-5 py-3 rounded-2xl shadow-md transition flex items-center gap-2.5">
+                        <i class="fa-solid fa-headphones-simple text-lg text-amber-300"></i>
+                        <span>استمع للقصيدة كاملة</span>
+                    </button>
+                </div>
+                <p id="poem-desc" class="text-sm text-slate-600 mt-3 leading-relaxed bg-white/70 p-3 rounded-2xl border border-amber-100">
+                    وصف موجز للقصيدة...
+                </p>
+            </div>
+
+            <!-- شريط التنبيهات والرسائل داخل التطبيق (بديل alert) -->
+            <div id="app-toast" class="hidden rounded-2xl p-4 text-sm font-bold flex items-center justify-between shadow-sm transition-all">
+                <div class="flex items-center gap-2.5">
+                    <i id="toast-icon" class="fa-solid fa-circle-info text-lg"></i>
+                    <span id="toast-message">رسالة النظام</span>
+                </div>
+                <button onclick="hideToast()" class="text-current opacity-70 hover:opacity-100 px-2">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- قائمة الأبيات التفاعلية -->
+            <div id="verses-container" class="space-y-4">
+                <!-- يتم توليد بطاقات الأبيات هنا -->
+            </div>
+        </section>
+    </main>
+
+    <!-- نافذة إضافة قصيدة مخصصة (Modal) -->
+    <div id="custom-poem-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-amber-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-emerald-950 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+                    إضافة قصيدة جديدة بالذكاء الاصطناعي
+                </h3>
+                <button onclick="closeCustomPoemModal()" class="text-slate-400 hover:text-slate-600 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                أدخل أبياتاً شعرية عربية، وسيقوم النظام بتشكيلها، وإضافة النطق اللاتيني والترجمة الإنجليزية تلقائياً لمساعدة الطالب!
+            </p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">عنوان القصيدة:</label>
+                    <input type="text" id="new-poem-title" placeholder="مثال: في حب العلم" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم الشاعر:</label>
+                    <input type="text" id="new-poem-poet" placeholder="مثال: الإمام الشافعي" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الأبيات الشعرية (اكتب كل بيت في سطر):</label>
+                    <textarea id="new-poem-lines" rows="4" placeholder="اطلب العلم ولا تكسل فما&#10;أبعد الخير على أهل الكسل" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm poetry-font focus:outline-none focus:border-emerald-600"></textarea>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeCustomPoemModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">إلغاء</button>
+                <button id="generate-poem-btn" onclick="createCustomPoemWithAI()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-xl text-sm font-bold shadow flex items-center gap-2">
+                    <i class="fa-solid fa-sparkles text-amber-300"></i>
+                    <span>تجهيز القصيدة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة دليل التشغيل والتثبيت على أجهزة Chromebook -->
+    <div id="chromebook-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-emerald-100 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-emerald-950 flex items-center gap-2">
+                    <i class="fa-brands fa-chrome text-emerald-600 text-xl"></i>
+                    دليل التشغيل على أجهزة كروم بوك (Chromebook)
+                </h3>
+                <button onclick="closeChromebookModal()" class="text-slate-400 hover:text-slate-600 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <h4 class="font-bold text-emerald-900 mb-1 flex items-center gap-1.5">
+                        <span class="bg-emerald-700 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">1</span>
+                        أسهل طريقة للمعلمين والطلاب (بدون تعقيد):
+                    </h4>
+                    <p>ارفع هذا الملف على خدمة مجانية تدعم HTTPS مثل <strong>GitHub Pages</strong> أو <strong>Netlify Drop</strong> أو <strong>Tiiny.host</strong>، ثم شارك الرابط مع الطلاب عبر <strong>Google Classroom</strong>.</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                    <h4 class="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+                        <span class="bg-amber-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">2</span>
+                        تثبيته كتطبيق على شريط كروم بوك (PWA):
+                    </h4>
+                    <p>بعد فتح الرابط في متصفح Chrome على جهاز كروم بوك، اضغط على <strong>النقاط الثلاث (⋮)</strong> في أعلى المتصفح ← اختر <strong>الحفظ والمشاركة (Save and share)</strong> ← ثم <strong>تثبيت الصفحة كتطبيق (Install page as app)</strong>.</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+                    <h4 class="font-bold text-indigo-900 mb-1 flex items-center gap-1.5">
+                        <span class="bg-indigo-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">3</span>
+                        تفعيل الميكروفون لقراءة الطلاب:
+                    </h4>
+                    <p>تأكد من الضغط على <strong>سماح (Allow)</strong> عند طلب إذن الميكروفون، وتأكد من وجود اتصال بالإنترنت لأن نظام التعرف الصوتي في ChromeOS يعالج الصوت عبر خوادم جوجل السحابية.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <button id="pwa-install-btn" onclick="triggerPWAInstall()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i>
+                    <span>تثبيت التطبيق الآن</span>
+                </button>
+                <button onclick="closeChromebookModal()" class="mr-auto bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold">
+                    فهمت، إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- التذييل -->
+    <footer class="bg-white border-t border-amber-100 py-4 text-center text-xs text-slate-500 mt-10">
+        <p>مِشْكاة الشِّعْر — صُمِّمَ بحب لدعم متعلمي اللغة العربية حول العالم وتذوق جماليات الشعر العربي 🌿</p>
+    </footer>
+
+    <script>
+        // إعدادات API
+        const apiKey = ""; // يتم تزويده تلقائياً في بيئة التشغيل
+
+        // قاعدة بيانات القصائد المبدئية (مشكّلة ومترجمة ومزودة بالنطق الصوتي)
+        let poemsDatabase = [
+            {
+                id: "poem-1",
+                title: "أَخِي جَاوَزَ الظَّالِمُونَ الْمَدَى",
+                poet: "عَلِيّ مَحْمُود طَهَ",
+                level: "مبتدئ • إيقاع سهل",
+                description: "قصيدة حماسية ذات إيقاع موسيقي واضح وكلمات جزلة سهلة النطق، مثالية للتدرب على مخارج الحروف والمدود.",
+                verses: [
+                    {
+                        sadr_tashkeel: "أَخِي جَاوَزَ الظَّالِمُونَ الْمَدَى",
+                        ajuz_tashkeel: "فَحَقَّ الْجِهَادُ وَحَقَّ الْفِدَا",
+                        sadr_plain: "أخي جاوز الظالمون المدى",
+                        ajuz_plain: "فحق الجهاد وحق الفدا",
+                        transliteration: "Akhee jaawaza adh-dhaalimoona al-madaa / Fahaqqa al-jihaadu wahaqqa al-fidaa",
+                        meaning: "My brother, the oppressors have exceeded all bounds, so struggle and sacrifice have become a duty.",
+                        mastered: false
+                    },
+                    {
+                        sadr_tashkeel: "أَنَتْرُكُهُمْ يَغْصِبُونَ الْعُرُوبَةَ",
+                        ajuz_tashkeel: "مَجْدَ الْأُبُوَّةِ وَالسُّؤْدَدَا؟",
+                        sadr_plain: "أنتركهم يغصبون العروبة",
+                        ajuz_plain: "مجد الأبوة والسؤددا؟",
+                        transliteration: "Anatrukuhum yaghsiboona al-'uroobata / Majda al-ubuwwati was-su'dadaa?",
+                        meaning: "Shall we leave them to usurp the glory of our ancestors and our dignity?",
+                        mastered: false
+                    }
+                ]
+            },
+            {
+                id: "poem-2",
+                title: "تَعَلَّمْ فَلَيْسَ الْمَرْءُ يُولَدُ عَالِمًا",
+                poet: "الْإِمَامُ الشَّافِعِيُّ",
+                level: "مبتدئ • حكمة",
+                description: "أبيات خالدة في فضل العلم والتعلم، تتميز بوضوح المعاني وسلاسة التراكيب اللغوية.",
+                verses: [
+                    {
+                        sadr_tashkeel: "تَعَلَّمْ فَلَيْسَ الْمَرْءُ يُولَدُ عَالِمًا",
+                        ajuz_tashkeel: "وَلَيْسَ أَخُو عِلْمٍ كَمَنْ هُوَ جَاهِلُ",
+                        sadr_plain: "تعلم فليس المرء يولد عالما",
+                        ajuz_plain: "وليس أخو علم كمن هو جاهل",
+                        transliteration: "Ta'allam falaysa al-mar'u yooladu 'aaliman / Walaysa akhoo 'ilmin kaman huwa jaahilu",
+                        meaning: "Learn, for no one is born knowledgeable, and a person of knowledge is not like an ignorant one.",
+                        mastered: false
+                    },
+                    {
+                        sadr_tashkeel: "وَإِنَّ كَبِيرَ الْقَوْمِ لَا عِلْمَ عِنْدَهُ",
+                        ajuz_tashkeel: "صَغِيرٌ إِذَا الْتَفَّتْ عَلَيْهِ الْجَحَافِلُ",
+                        sadr_plain: "وإن كبير القوم لا علم عنده",
+                        ajuz_plain: "صغير إذا التفت عليه الجحافل",
+                        transliteration: "Wa inna kabeera al-qawmi laa 'ilma 'indahu / Sagheerun idhaa iltaffat 'alayhi al-jahaafilu",
+                        meaning: "Indeed, the leader of a people who has no knowledge is small when crowds gather around him.",
+                        mastered: false
+                    }
+                ]
+            },
+            {
+                id: "poem-3",
+                title: "أَنَا الْبَحْرُ فِي أَحْشَائِهِ الدُّرُّ كَامِنٌ",
+                poet: "حَافِظ إِبْرَاهِيم",
+                level: "متوسط • فخر باللغة العربية",
+                description: "قصيدة تتحدث فيها اللغة العربية عن جمالها وثرائها، تساعد الطالب على استشعار عذوبة العربية.",
+                verses: [
+                    {
+                        sadr_tashkeel: "وَسِعْتُ كِتَابَ اللَّهِ لَفْظًا وَغَايَةً",
+                        ajuz_tashkeel: "وَمَا ضِقْتُ عَنْ آيٍ بِهِ وَعِظَاتِ",
+                        sadr_plain: "وسعت كتاب الله لفظا وغاية",
+                        ajuz_plain: "وما ضقت عن آي به وعظات",
+                        transliteration: "Wasi'tu kitaaba Allaahi lafdhan wa ghaayatan / Wamaa diqtu 'an aayin bihi wa 'idhaati",
+                        meaning: "I encompassed the Book of God in wording and purpose, and I never fell short of any verse or sermon.",
+                        mastered: false
+                    },
+                    {
+                        sadr_tashkeel: "أَنَا الْبَحْرُ فِي أَحْشَائِهِ الدُّرُّ كَامِنٌ",
+                        ajuz_tashkeel: "فَهَلْ سَاءَلُوا الْغَوَّاصَ عَنْ صَدَفَاتِي",
+                        sadr_plain: "أنا البحر في أحشائه الدر كامن",
+                        ajuz_plain: "فهل ساءلوا الغواص عن صدفاتي",
+                        transliteration: "Ana al-bahru fee ahshaa'ihi ad-durru kaaminun / Fahal saa'aloo al-ghawwaasa 'an sadafaatee",
+                        meaning: "I am the sea in whose depths pearls lie hidden; have they asked the diver about my shells?",
+                        mastered: false
+                    }
+                ]
+            },
+            {
+                id: "poem-4",
+                title: "عَلَى قَدْرِ أَهْلِ الْعَزْمِ تَأْتِي الْعَزَائِمُ",
+                poet: "أَبُو الطَّيِّبِ الْمُتَنَبِّي",
+                level: "متقدم • حماس وطموح",
+                description: "من روائع المتنبي في الطموح والإصرار، تدرب الطالب على النطق القوي والوقفات الشعرية.",
+                verses: [
+                    {
+                        sadr_tashkeel: "عَلَى قَدْرِ أَهْلِ الْعَزْمِ تَأْتِي الْعَزَائِمُ",
+                        ajuz_tashkeel: "وَتَأْتِي عَلَى قَدْرِ الْكِرَامِ الْمَكَارِمُ",
+                        sadr_plain: "على قدر أهل العزم تأتي العزائم",
+                        ajuz_plain: "وتأتي على قدر الكرام المكارم",
+                        transliteration: "'Alaa qadri ahli al-'azmi ta'tee al-'azaa'imu / Wa ta'tee 'alaa qadri al-kiraami al-makaarimu",
+                        meaning: "Great resolves come according to the measure of determined people, and noble deeds come according to noble men.",
+                        mastered: false
+                    },
+                    {
+                        sadr_tashkeel: "وَتَعْظُمُ فِي عَيْنِ الصَّغِيرِ صِغَارُهَا",
+                        ajuz_tashkeel: "وَتَصْغُرُ فِي عَيْنِ الْعَظِيمِ الْعَظَائِمُ",
+                        sadr_plain: "وتعظم في عين الصغير صغارها",
+                        ajuz_plain: "وتصغر في عين العظيم العظائم",
+                        transliteration: "Wa ta'dhumu fee 'ayni as-sagheeri sighaaruhaa / Wa tasghuru fee 'ayni al-'adheemi al-'adhaa'imu",
+                        meaning: "Small matters seem huge in the eyes of the small-minded, while great matters seem small in the eyes of the great.",
+                        mastered: false
+                    }
+                ]
+            }
+        ];
+
+        // حالة التطبيق
+        let currentPoemIndex = 0;
+        let userPoints = 0;
+        let masteredVersesTotal = 0;
+        let currentAudio = null;
+        let activeRecognition = null;
+        let recordingVerseIndex = null;
+        let deferredInstallPrompt = null;
+
+        // تهيئة التطبيق عند التحميل + إعداد PWA لأجهزة كروم بوك
+        window.onload = function() {
+            setupChromebookPWA();
+            checkProtocolForChromebook();
+            renderPoemsSidebar();
+            selectPoem(0);
+        };
+
+        // التحقق مما إذا كان الملف مفتوحاً محلياً (file://) وتنبيه مستخدم كروم بوك
+        function checkProtocolForChromebook() {
+            if (window.location.protocol === 'file:') {
+                const warnEl = document.getElementById('local-file-warning');
+                if (warnEl) warnEl.classList.remove('hidden');
+            }
+        }
+
+        // توليد ملف Manifest ديناميكي لتمكين التثبيت كتطبيق على ChromeOS
+        function setupChromebookPWA() {
+            try {
+                const manifest = {
+                    name: "مشكاة الشعر - تعليم قراءة القصائد العربية",
+                    short_name: "مشكاة الشعر",
+                    start_url: window.location.href,
+                    display: "standalone",
+                    background_color: "#FDFBF7",
+                    theme_color: "#064e3b",
+                    orientation: "any",
+                    icons: [
+                        {
+                            src: "https://placehold.co/192x192/064e3b/fbbf24?text=%D8%B4%D8%B9%D8%B1",
+                            sizes: "192x192",
+                            type: "image/png"
+                        },
+                        {
+                            src: "https://placehold.co/512x512/064e3b/fbbf24?text=%D8%B4%D8%B9%D8%B1",
+                            sizes: "512x512",
+                            type: "image/png"
+                        }
+                    ]
+                };
+                const stringManifest = JSON.stringify(manifest);
+                const blob = new Blob([stringManifest], { type: 'application/manifest+json' });
+                const manifestURL = URL.createObjectURL(blob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestURL;
+                document.head.appendChild(link);
+            } catch (e) {}
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const installBtn = document.getElementById('pwa-install-btn');
+                if (installBtn) installBtn.classList.remove('hidden');
+            });
+        }
+
+        async function triggerPWAInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast("تم تثبيت التطبيق بنجاح على جهازك!", "success");
+            }
+            deferredInstallPrompt = null;
+            closeChromebookModal();
+        }
+
+        function openChromebookModal() {
+            document.getElementById('chromebook-modal').classList.remove('hidden');
+            document.getElementById('chromebook-modal').classList.add('flex');
+        }
+
+        function closeChromebookModal() {
+            document.getElementById('chromebook-modal').classList.add('hidden');
+            document.getElementById('chromebook-modal').classList.remove('flex');
+        }
+
+        // عرض قائمة القصائد في القائمة الجانبية
+        function renderPoemsSidebar() {
+            const listEl = document.getElementById('poems-list');
+            listEl.innerHTML = '';
+
+            poemsDatabase.forEach((poem, idx) => {
+                const isSelected = idx === currentPoemIndex;
+                const masteredInPoem = poem.verses.filter(v => v.mastered).length;
+                const totalInPoem = poem.verses.length;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => selectPoem(idx);
+                btn.className = `w-full text-right p-3.5 rounded-2xl transition border flex items-center justify-between gap-2 ${
+                    isSelected 
+                    ? 'bg-emerald-800 text-white border-emerald-700 shadow-md' 
+                    : 'bg-amber-50/40 hover:bg-amber-50 text-slate-800 border-amber-100'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="overflow-hidden">
+                        <div class="font-bold text-sm truncate ${isSelected ? 'text-amber-300' : 'text-emerald-950'}">${poem.title}</div>
+                        <div class="text-xs mt-0.5 ${isSelected ? 'text-emerald-100' : 'text-slate-500'}">${poem.poet}</div>
+                    </div>
+                    <div class="shrink-0 text-xs font-bold px-2 py-1 rounded-xl ${
+                        isSelected ? 'bg-emerald-950/60 text-amber-300' : 'bg-white text-emerald-800 border border-emerald-100'
+                    }">
+                        ${masteredInPoem}/${totalInPoem} <i class="fa-solid fa-check-circle"></i>
+                    </div>
+                `;
+                listEl.appendChild(btn);
+            });
+        }
+
+        // اختيار قصيدة وعرضها
+        function selectPoem(index) {
+            stopCurrentAudio();
+            stopCurrentRecording();
+            currentPoemIndex = index;
+            const poem = poemsDatabase[index];
+
+            document.getElementById('poem-level').textContent = poem.level;
+            document.getElementById('poem-title').textContent = poem.title;
+            document.getElementById('poem-poet').textContent = `الشاعر: ${poem.poet}`;
+            document.getElementById('poem-desc').textContent = poem.description;
+
+            renderPoemsSidebar();
+            renderCurrentPoem();
+        }
+
+        // عرض أبيات القصيدة الحالية بناءً على خيارات التشكيل والترجمة
+        function renderCurrentPoem() {
+            const poem = poemsDatabase[currentPoemIndex];
+            const showTashkeel = document.getElementById('toggle-tashkeel').checked;
+            const showTranslit = document.getElementById('toggle-transliteration').checked;
+            const showMeaning = document.getElementById('toggle-meaning').checked;
+
+            const container = document.getElementById('verses-container');
+            container.innerHTML = '';
+
+            poem.verses.forEach((verse, vIndex) => {
+                const sadrText = showTashkeel ? verse.sadr_tashkeel : verse.sadr_plain;
+                const ajuzText = showTashkeel ? verse.ajuz_tashkeel : verse.ajuz_plain;
+
+                const card = document.createElement('div');
+                card.id = `verse-card-${vIndex}`;
+                card.className = `bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 transition-all ${
+                    verse.mastered ? 'border-emerald-400 bg-emerald-50/10' : 'border-amber-100'
+                }`;
+
+                card.innerHTML = `
+                    <!-- رأس بطاقة البيت -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 font-bold text-sm flex items-center justify-center">
+                                ${vIndex + 1}
+                            </span>
+                            <span class="text-xs font-bold text-slate-400">البيت الشعري</span>
+                            ${verse.mastered ? '<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-star text-amber-500"></i> تم الإتقان!</span>' : ''}
+                        </div>
+
+                        <!-- أزرار التحكم بالصوت والتدريب -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- زر الاستماع السريع -->
+                            <button id="listen-btn-${vIndex}" onclick="speakVerse(${vIndex}, false)" class="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-2 active:scale-95">
+                                <i class="fa-solid fa-volume-high text-teal-600"></i>
+                                <span>استمع للبيت</span>
+                            </button>
+
+                            <!-- زر الاستماع البطيء للمبتدئين -->
+                            <button id="slow-btn-${vIndex}" onclick="speakVerse(${vIndex}, true)" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-2 active:scale-95" title="قراءة متأنية وواضحة للمبتدئين">
+                                <i class="fa-solid fa-ear-listen text-amber-600"></i>
+                                <span>قراءة بطيئة</span>
+                            </button>
+
+                            <!-- زر تسجيل قراءة الطالب -->
+                            <button id="record-btn-${vIndex}" onclick="toggleStudentRecording(${vIndex})" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2 active:scale-95">
+                                <i class="fa-solid fa-microphone"></i>
+                                <span>اقرأ بصوتك</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- نص البيت الشعري (صدر وعجز) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-center py-3 px-2 bg-amber-50/30 rounded-2xl">
+                        <div class="poetry-font text-2xl sm:text-3xl font-bold text-slate-900 tracking-wide">
+                            ${sadrText}
+                        </div>
+                        <div class="poetry-font text-2xl sm:text-3xl font-bold text-slate-900 tracking-wide">
+                            ${ajuzText}
+                        </div>
+                    </div>
+
+                    <!-- النطق الصوتي والترجمة -->
+                    <div class="mt-4 space-y-2">
+                        ${showTranslit ? `
+                            <div dir="ltr" class="text-left text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50/60 px-3.5 py-2 rounded-xl border border-indigo-100 flex items-center gap-2">
+                                <i class="fa-solid fa-volume-low text-indigo-400"></i>
+                                <span>${verse.transliteration}</span>
+                            </div>
+                        ` : ''}
+                        ${showMeaning ? `
+                            <div dir="ltr" class="text-left text-xs sm:text-sm text-slate-600 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-100 flex items-center gap-2">
+                                <i class="fa-solid fa-book text-amber-500"></i>
+                                <span>${verse.meaning}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- منطقة التغذية الراجعة والتشجيع بعد قراءة الطالب -->
+                    <div id="feedback-box-${vIndex}" class="hidden mt-4 p-4 rounded-2xl border transition-all">
+                        <!-- يتم تعبئتها بنتيجة قراءة الطالب -->
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 1. نظام نطق الأبيات بالذكاء الاصطناعي (Gemini TTS)
+        // ==========================================
+        async function speakVerse(verseIndex, isSlow = false) {
+            const poem = poemsDatabase[currentPoemIndex];
+            const verse = poem.verses[verseIndex];
+            const fullVerseText = `${verse.sadr_tashkeel} ... ${verse.ajuz_tashkeel}`;
+            const btnId = isSlow ? `slow-btn-${verseIndex}` : `listen-btn-${verseIndex}`;
+            const btn = document.getElementById(btnId);
+
+            await generateAndPlayTTS(fullVerseText, isSlow, btn);
+        }
+
+        async function playFullPoem() {
+            const poem = poemsDatabase[currentPoemIndex];
+            const fullText = poem.verses.map(v => `${v.sadr_tashkeel}، ${v.ajuz_tashkeel}`).join(' . ');
+            const btn = document.getElementById('play-full-btn');
+            await generateAndPlayTTS(fullText, false, btn);
+        }
+
+        async function generateAndPlayTTS(arabicText, isSlow, buttonElement) {
+            stopCurrentAudio();
+            const originalHTML = buttonElement.innerHTML;
+            buttonElement.disabled = true;
+            buttonElement.innerHTML = `
+                <div class="flex items-center gap-1 h-4">
+                    <span class="w-1 bg-current rounded-full wave-bar"></span>
+                    <span class="w-1 bg-current rounded-full wave-bar"></span>
+                    <span class="w-1 bg-current rounded-full wave-bar"></span>
+                </div>
+                <span>جاري التحضير...</span>
+            `;
+
+            const selectedVoice = document.getElementById('voice-select').value;
+            const instruction = isSlow 
+                ? `اقرأ هذا البيت الشعري العربي ببطء شديد ووضوح تام، مع إظهار مخارج الحروف والحركات الإعرابية بوضوح لتعليم طالب غير ناطق بالعربية: "${arabicText}"`
+                : `اقرأ هذا الشعر العربي الفصيح بإلقاء شعري عذب، فصيح، وواضح المخارج والحركات: "${arabicText}"`;
+
+            const payload = {
+                contents: [{ parts: [{ text: instruction }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: selectedVoice }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            try {
+                const response = await fetchWithRetry(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const rateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                    const pcmBuffer = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmBuffer);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+
+                    currentAudio = new Audio(audioUrl);
+                    buttonElement.innerHTML = `<i class="fa-solid fa-stop"></i> <span>يُقرأ الآن...</span>`;
+                    buttonElement.disabled = false;
+                    buttonElement.onclick = () => {
+                        stopCurrentAudio();
+                        buttonElement.innerHTML = originalHTML;
+                        // إعادة ربط الحدث الأصلي عند التحديث
+                        renderCurrentPoem();
+                    };
+
+                    currentAudio.onended = () => {
+                        buttonElement.innerHTML = originalHTML;
+                        renderCurrentPoem();
+                    };
+
+                    await currentAudio.play();
+                } else {
+                    throw new Error("لم يتم استلام بيانات صوتية صالحة");
+                }
+            } catch (error) {
+                // استخدام النطق المدمج في المتصفح كخطة بديلة في حال تعذر الاتصال
+                fallbackBrowserSpeech(arabicText, isSlow);
+                buttonElement.innerHTML = originalHTML;
+                buttonElement.disabled = false;
+            }
+        }
+
+        function stopCurrentAudio() {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // خطة بديلة للنطق باستخدام المتصفح
+        function fallbackBrowserSpeech(text, isSlow) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ar-SA';
+                utterance.rate = isSlow ? 0.65 : 0.9;
+                window.speechSynthesis.speak(utterance);
+                showToast("يتم استخدام القارئ الصوتي للمتصفح.", "info");
+            } else {
+                showToast("عذراً، تعذر تشغيل الصوت حالياً.", "error");
+            }
+        }
+
+        // تحويل PCM16 إلى ملف WAV قابل للتشغيل
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const numChannels = 1;
+            const byteRate = sampleRate * numChannels * 2;
+            const blockAlign = numChannels * 2;
+            const dataSize = pcm16.length * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            const writeString = (offset, string) => {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let offset = 44;
+            for (let i = 0; i < pcm16.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16[i], true);
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        // ==========================================
+        // 2. نظام الاستماع لقراءة الطالب وتقييمها وتشجيعه
+        // ==========================================
+        function toggleStudentRecording(verseIndex) {
+            // إذا كان يسجل نفس البيت، أوقف التسجيل
+            if (recordingVerseIndex === verseIndex && activeRecognition) {
+                stopCurrentRecording();
+                return;
+            }
+
+            stopCurrentAudio();
+            stopCurrentRecording();
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast("متصفحك لا يدعم التعرف الصوتي المباشر. يُرجى استخدام متصفح Chrome أو Edge.", "error");
+                return;
+            }
+
+            recordingVerseIndex = verseIndex;
+            const recordBtn = document.getElementById(`record-btn-${verseIndex}`);
+            const feedbackBox = document.getElementById(`feedback-box-${verseIndex}`);
+
+            // تحديث شكل الزر ليوضح أن الميكروفون يستمع
+            recordBtn.classList.add('recording-pulse', 'bg-rose-800');
+            recordBtn.innerHTML = `<i class="fa-solid fa-ear-listen"></i> <span>أستمع إليك... (انقر للإيقاف)</span>`;
+
+            feedbackBox.classList.remove('hidden');
+            feedbackBox.className = "mt-4 p-4 rounded-2xl border border-rose-200 bg-rose-50/70 text-rose-900 flex items-center gap-3";
+            feedbackBox.innerHTML = `
+                <div class="w-3 h-3 rounded-full bg-rose-600 animate-ping"></div>
+                <span class="text-sm font-bold">تفضل بقراءة البيت بصوت واضح... أنا أستمع إليك بكل اهتمام!</span>
+            `;
+
+            activeRecognition = new SpeechRecognition();
+            activeRecognition.lang = 'ar-SA';
+            activeRecognition.interimResults = true;
+            activeRecognition.maxAlternatives = 1;
+
+            let finalTranscript = '';
+
+            activeRecognition.onresult = (event) => {
+                let interimTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                const liveText = finalTranscript || interimTranscript;
+                if (liveText) {
+                    feedbackBox.innerHTML = `
+                        <i class="fa-solid fa-comment-dots text-rose-600 text-lg"></i>
+                        <div>
+                            <span class="text-xs text-rose-600 block">ما أسمعه الآن:</span>
+                            <span class="font-bold text-base poetry-font">${liveText}</span>
+                        </div>
+                    `;
+                }
+            };
+
+            activeRecognition.onerror = (event) => {
+                stopCurrentRecording();
+                if (event.error === 'not-allowed') {
+                    showToast("يرجى السماح للمتصفح بالوصول إلى الميكروفون لتتمكن من القراءة.", "error");
+                } else {
+                    feedbackBox.className = "mt-4 p-4 rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 text-sm";
+                    feedbackBox.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-600"></i> لم أتمكن من سماع صوتك بوضوح، حاول الاقتراب من الميكروفون والقراءة مرة أخرى!`;
+                }
+            };
+
+            activeRecognition.onend = () => {
+                const idx = recordingVerseIndex;
+                resetRecordButtonUI(idx);
+                activeRecognition = null;
+                recordingVerseIndex = null;
+
+                if (finalTranscript.trim().length > 0 && idx !== null) {
+                    evaluateStudentReading(idx, finalTranscript.trim());
+                }
+            };
+
+            activeRecognition.start();
+        }
+
+        function stopCurrentRecording() {
+            if (activeRecognition) {
+                try {
+                    activeRecognition.stop();
+                } catch (e) {}
+            }
+            if (recordingVerseIndex !== null) {
+                resetRecordButtonUI(recordingVerseIndex);
+            }
+        }
+
+        function resetRecordButtonUI(verseIndex) {
+            const btn = document.getElementById(`record-btn-${verseIndex}`);
+            if (btn) {
+                btn.classList.remove('recording-pulse', 'bg-rose-800');
+                btn.innerHTML = `<i class="fa-solid fa-microphone"></i> <span>اقرأ بصوتك</span>`;
+            }
+        }
+
+        // تقييم قراءة الطالب وتقديم تشجيع ذكي مخصص
+        async function evaluateStudentReading(verseIndex, spokenText) {
+            const poem = poemsDatabase[currentPoemIndex];
+            const verse = poem.verses[verseIndex];
+            const targetText = `${verse.sadr_plain} ${verse.ajuz_plain}`;
+            const feedbackBox = document.getElementById(`feedback-box-${verseIndex}`);
+
+            // حساب نسبة التطابق النصي المبدئية
+            const accuracy = calculateArabicSimilarity(targetText, spokenText);
+
+            feedbackBox.className = "mt-4 p-4 rounded-2xl border border-teal-200 bg-teal-50/60 text-teal-900 flex items-center gap-3";
+            feedbackBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-teal-600 text-lg"></i> <span class="text-sm font-bold">جاري تحليل قراءتك الرائعة وتجهيز ملاحظات المعلم...</span>`;
+
+            try {
+                // طلب تعليق تشجيعي وتوجيهي لطيف من Gemini
+                const prompt = `
+                أنت معلم لغة عربية ودود ومشجع جداً للطلاب غير الناطقين بالعربية.
+                البيت الشعري الأصلي: "${verse.sadr_tashkeel} - ${verse.ajuz_tashkeel}"
+                ما قرأه الطالب (كما التقطه الميكروفون): "${spokenText}"
+                نسبة التطابق التقريبية: ${accuracy}%
+
+                المطلوب:
+                اكتب رداً قصيراً جداً (سطرين باللغة العربية البسيطة المشكّلة مع ترجمة إنجليزية مختصرة بين قوسين) يشجع الطالب بحرارة على محاولته، وإذا كان هناك كلمة لم تُنطق بدقة أشر إليها بلطف شديد، واختم بعبارة تحفيزية.
+                `;
+
+                const response = await fetchWithRetry(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }]
+                        })
+                    }
+                );
+
+                const data = await response.json();
+                const aiFeedback = data?.candidates?.[0]?.content?.parts?.[0]?.text || getDefaultEncouragement(accuracy);
+                displayEvaluationResult(verseIndex, spokenText, accuracy, aiFeedback);
+
+            } catch (e) {
+                displayEvaluationResult(verseIndex, spokenText, accuracy, getDefaultEncouragement(accuracy));
+            }
+        }
+
+        function displayEvaluationResult(verseIndex, spokenText, accuracy, feedbackMessage) {
+            const poem = poemsDatabase[currentPoemIndex];
+            const verse = poem.verses[verseIndex];
+            const feedbackBox = document.getElementById(`feedback-box-${verseIndex}`);
+
+            const isGreat = accuracy >= 65;
+
+            // منح النقاط والاحتفال إذا كانت القراءة جيدة
+            if (isGreat) {
+                const pointsEarned = accuracy >= 85 ? 20 : 10;
+                userPoints += pointsEarned;
+                if (!verse.mastered) {
+                    verse.mastered = true;
+                    masteredVersesTotal++;
+                }
+                updateScoreBoard();
+                renderPoemsSidebar();
+                // تحديث إطار البطاقة
+                const card = document.getElementById(`verse-card-${verseIndex}`);
+                if (card) card.classList.replace('border-amber-100', 'border-emerald-400');
+
+                // إطلاق قصاصات الاحتفال
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+                }
+            } else {
+                // مكافأة المحاولة
+                userPoints += 5;
+                updateScoreBoard();
+            }
+
+            feedbackBox.className = `mt-4 p-4 rounded-2xl border ${
+                isGreat ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-amber-50 border-amber-300 text-amber-950'
+            }`;
+
+            feedbackBox.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="font-extrabold text-sm flex items-center gap-2">
+                        ${isGreat 
+                            ? '<i class="fa-solid fa-trophy text-amber-500 text-lg"></i> قراءة مذهلة!' 
+                            : '<i class="fa-solid fa-seedling text-emerald-600 text-lg"></i> محاولة رائعة، استمر!'}
+                    </span>
+                    <span class="text-xs font-extrabold px-3 py-1 rounded-full ${
+                        isGreat ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
+                    }">
+                        دقة النطق: ${accuracy}% (+${isGreat ? (accuracy >= 85 ? 20 : 10) : 5} نقاط)
+                    </span>
+                </div>
+                <div class="text-xs bg-white/80 p-2.5 rounded-xl mb-2 border border-black/5">
+                    <span class="text-slate-500 font-bold">قراءتك المسجلة: </span>
+                    <span class="poetry-font text-base font-bold text-slate-800">"${spokenText}"</span>
+                </div>
+                <p class="text-xs sm:text-sm leading-relaxed font-semibold">
+                    ${feedbackMessage.replace(/\n/g, '<br>')}
+                </p>
+            `;
+        }
+
+        // خوارزمية مقارنة النصوص العربية بعد تجريدها من الحركات والهمزات
+        function normalizeArabic(text) {
+            return text
+                .replace(/[\u064B-\u065F\u0670]/g, '') // إزالة التشكيل
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/[^\u0621-\u064A\s]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function calculateArabicSimilarity(target, spoken) {
+            const normTarget = normalizeArabic(target);
+            const normSpoken = normalizeArabic(spoken);
+            if (!normSpoken) return 0;
+
+            const targetWords = normTarget.split(' ');
+            const spokenWords = normSpoken.split(' ');
+
+            let matched = 0;
+            targetWords.forEach(word => {
+                if (spokenWords.some(sw => sw === word || levenshtein(sw, word) <= 1)) {
+                    matched++;
+                }
+            });
+
+            return Math.min(100, Math.round((matched / targetWords.length) * 100));
+        }
+
+        function levenshtein(a, b) {
+            const matrix = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+            for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+            for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+            for (let i = 1; i <= a.length; i++) {
+                for (let j = 1; j <= b.length; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
+                }
+            }
+            return matrix[a.length][b.length];
+        }
+
+        function getDefaultEncouragement(accuracy) {
+            if (accuracy >= 80) return "أَحْسَنْتَ يَا بَطَل! نُطْقُكَ لِلْحُرُوفِ وَالْكَلِمَاتِ رَائِعٌ جِدًّا! (Excellent job! Your pronunciation is wonderful!)";
+            if (accuracy >= 50) return "مُحَاوَلَةٌ جَمِيلَةٌ جِدًّا! اسْتَمِعْ لِلْبَيْتِ مَرَّةً أُخْرَى وَحَاوِلْ مُجَدَّدًا. (Great effort! Listen once more and try again.)";
+            return "بِدَايَةٌ شُجَاعَةٌ! جَرِّبِ الضَّغْطَ عَلَى 'قِرَاءَةٌ بَطِيئَةٌ' لِتَسْمَعَ الْكَلِمَاتِ بِوُضُوحٍ. (Brave start! Try 'Slow Reading' to hear the words clearly.)";
+        }
+
+        // تحديث لوحة النقاط والمستوى
+        function updateScoreBoard() {
+            document.getElementById('user-points').textContent = userPoints;
+            document.getElementById('mastered-count').textContent = masteredVersesTotal;
+
+            const badge = document.getElementById('user-level-badge');
+            if (userPoints >= 100) {
+                badge.textContent = "شَاعِرٌ فَصِيح 👑";
+            } else if (userPoints >= 40) {
+                badge.textContent = "قَارِئٌ مُتَأَلِّق 🌟";
+            } else {
+                badge.textContent = "مُبْتَدِئ طَمُوح 🌱";
+            }
+        }
+
+        // ==========================================
+        // 3. إضافة قصيدة مخصصة وتجهيزها بالذكاء الاصطناعي
+        // ==========================================
+        function openCustomPoemModal() {
+            document.getElementById('custom-poem-modal').classList.remove('hidden');
+            document.getElementById('custom-poem-modal').classList.add('flex');
+        }
+
+        function closeCustomPoemModal() {
+            document.getElementById('custom-poem-modal').classList.add('hidden');
+            document.getElementById('custom-poem-modal').classList.remove('flex');
+        }
+
+        async function createCustomPoemWithAI() {
+            const title = document.getElementById('new-poem-title').value.trim();
+            const poet = document.getElementById('new-poem-poet').value.trim() || "شاعر عربي";
+            const rawLines = document.getElementById('new-poem-lines').value.trim();
+
+            if (!title || !rawLines) {
+                showToast("يرجى كتابة عنوان القصيدة والأبيات الشعرية أولاً.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('generate-poem-btn');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري التشكيل والترجمة...</span>`;
+
+            const prompt = `
+            قم بمعالجة هذه الأبيات الشعرية العربية لتعليم طالب غير ناطق بالعربية:
+            الأبيات:
+            ${rawLines}
+
+            قسم كل بيت إلى شطرين (صدر وعجز)، وأعد النتيجة بصيغة JSON فقط وفق المخطط المطلوب:
+            - sadr_tashkeel: الشطر الأول بالتشكيل الكامل
+            - ajuz_tashkeel: الشطر الثاني بالتشكيل الكامل
+            - sadr_plain: الشطر الأول بدون تشكيل
+            - ajuz_plain: الشطر الثاني بدون تشكيل
+            - transliteration: النطق بالحروف اللاتينية
+            - meaning: معنى البيت باللغة الإنجليزية
+            `;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                sadr_tashkeel: { type: "STRING" },
+                                ajuz_tashkeel: { type: "STRING" },
+                                sadr_plain: { type: "STRING" },
+                                ajuz_plain: { type: "STRING" },
+                                transliteration: { type: "STRING" },
+                                meaning: { type: "STRING" }
+                            },
+                            required: ["sadr_tashkeel", "ajuz_tashkeel", "sadr_plain", "ajuz_plain", "transliteration", "meaning"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                const result = await response.json();
+                const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const parsedVerses = JSON.parse(jsonText).map(v => ({ ...v, mastered: false }));
+
+                const newPoem = {
+                    id: `custom-${Date.now()}`,
+                    title: title,
+                    poet: poet,
+                    level: "قصيدة مخصصة ✨",
+                    description: "قصيدة مضافة للتدرب على القراءة والاستماع.",
+                    verses: parsedVerses
+                };
+
+                poemsDatabase.unshift(newPoem);
+                closeCustomPoemModal();
+                selectPoem(0);
+                showToast("تمت إضافة القصيدة وتشكيلها وترجمتها بنجاح!", "success");
+
+                // تفريغ الحقول
+                document.getElementById('new-poem-title').value = '';
+                document.getElementById('new-poem-poet').value = '';
+                document.getElementById('new-poem-lines').value = '';
+
+            } catch (error) {
+                showToast("حدث خطأ أثناء تجهيز القصيدة، تأكد من الاتصال وحاول مجدداً.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+
+        // دالة مساعدة لإعادة المحاولة (Exponential Backoff)
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res;
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        // نظام الإشعارات داخل الواجهة
+        function showToast(message, type = "info") {
+            const toast = document.getElementById('app-toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            toast.classList.remove('hidden', 'bg-rose-100', 'text-rose-900', 'bg-emerald-100', 'text-emerald-900', 'bg-amber-100', 'text-amber-900');
+
+            if (type === 'error') {
+                toast.classList.add('bg-rose-100', 'text-rose-900');
+                iconEl.className = 'fa-solid fa-circle-exclamation text-rose-600 text-lg';
+            } else if (type === 'success') {
+                toast.classList.add('bg-emerald-100', 'text-emerald-900');
+                iconEl.className = 'fa-solid fa-circle-check text-emerald-600 text-lg';
+            } else {
+                toast.classList.add('bg-amber-100', 'text-amber-900');
+                iconEl.className = 'fa-solid fa-circle-info text-amber-600 text-lg';
+            }
+
+            msgEl.textContent = message;
+            setTimeout(hideToast, 6000);
+        }
+
+        function hideToast() {
+            document.getElementById('app-toast').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
