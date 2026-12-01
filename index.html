@@ -464,6 +464,13 @@
             selectPoem(0);
         };
 
+        function checkProtocolForChromebook() {
+            if (window.location.protocol === 'file:') {
+                const warningEl = document.getElementById('local-file-warning');
+                if (warningEl) warningEl.classList.remove('hidden');
+            }
+        }
+
         function updateSpeedLabel(val) {
             const label = document.getElementById('speed-label');
             const num = parseFloat(val);
@@ -471,7 +478,6 @@
             else if (num < 0.9) label.textContent = `متأنية (${num}x)`;
             else if (num <= 1.0) label.textContent = `متوازنة (${num}x)`;
             else label.textContent = `سريعة (${num}x)`;
-        }
         }
 
         // توليد ملف Manifest ديناميكي لتمكين التثبيت كتطبيق على ChromeOS
